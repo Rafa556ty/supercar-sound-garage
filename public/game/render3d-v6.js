@@ -2191,6 +2191,8 @@ function vr(e, t, n, r) {
     i.width = n, i.height = r;
     let a = new F(i);
     a.colorSpace = L;
+    // Redrawn many times a second: no mipmap chain to rebuild on every upload.
+    a.generateMipmaps = !1, a.minFilter = 1006;
     let o = new I(new U(e, t), new A({
         map: a,
         toneMapped: !1
@@ -2218,7 +2220,7 @@ var yr = class {
     update(e, t, n) {
         this.t += n, this.acc += n, this.gear = i(this.gear, e, t);
         let r = Math.max(k, Math.min(Ye, Oe(this.gear, e))) + (t && e < 5 ? 2500 : 0);
-        this.rpm += (r - this.rpm) * Math.min(1, n * 10), !(this.acc < 1 / 20) && (this.acc = 0, this.drawCluster(e, t), this.drawCenter(e))
+        this.rpm += (r - this.rpm) * Math.min(1, n * 10), !(this.acc < 1 / 12) && (this.acc = 0, this.drawCluster(e, t), (this.centerTick = ((this.centerTick ?? 3) + 1) % 4) === 0 && this.drawCenter(e))
     }
     drawCluster(e, t) {
         let {
@@ -2858,7 +2860,7 @@ var Qr = {
                 n = await st(e, light).catch(error => { if (!light) throw error; return st(e); });
             if (this.disposed || t !== this.playerLoad) return;
             this.clearCockpitGlass();
-            this.damage?.repair(), this.player?.removeFromParent(), this.playerShadow?.removeFromParent(), this.sunShadow?.removeFromParent(), this.playerTail = [], this.playerHead = [], this.playerBrakeOnly = [], this.playerWipers = [], this.playerWheels = [], this.lightHalos = [], this.flames = [], this.engineBrakeLight = null, this.wing = void 0, this.chironRig = null, this.quadLeds = null, this.steeringWheel = null, this.cabinOnly = [], this.playerKey = e;
+            this.damage?.repair(), this.player?.removeFromParent(), this.playerShadow?.removeFromParent(), this.sunShadow?.removeFromParent(), this.playerTail = [], this.playerHead = [], this.playerBrakeOnly = [], this.playerWipers = [], this.playerWheels = [], this.lightHalos = [], this.flames = [], this.flameWarm = 0, this.engineBrakeLight = null, this.wing = void 0, this.chironRig = null, this.quadLeds = null, this.steeringWheel = null, this.cabinOnly = [], this.playerKey = e;
             let r = n.clone(!0);
             this.revDash = null, this.setupPlayer(r), this.refreshCarCustom(), this.collectCockpitGlass(), this.canvas.dataset.playerCar = e
         }
@@ -3782,7 +3784,7 @@ var Qr = {
                     let t = this.steeringWheel.userData.axis;
                     this.steeringWheel.quaternion.setFromAxisAngle(t, -ut(e.steer ?? 0))
                 }
-                if (this.revDash?.update(e.player.speed, e.gas, i), this.aero = this.playerKey === `revuelto` ? Sr(this.aero, e.player.speed, e.gas, e.braking, i) : br(this.aero, e.player.speed, e.braking, i), this.wing) {
+                if (this.camView === `cockpit` && this.revDash?.update(e.player.speed, e.gas, i), this.aero = this.playerKey === `revuelto` ? Sr(this.aero, e.player.speed, e.gas, e.braking, i) : br(this.aero, e.player.speed, e.braking, i), this.wing) {
                     this.wing.position.y = this.wingBaseY + this.aero.lift * this.wingRise;
                     for (let e of this.wing.children) e.userData.strut ? e.position.y = -this.aero.lift * this.wingRise * .45 : this.playerKey === `chiron` && (e.rotation.x = this.aero.tilt);
                     this.playerKey !== `chiron` && (this.wing.rotation.x = this.aero.tilt);
@@ -4068,7 +4070,10 @@ var Qr = {
                 r = 0,
                 i = this.playerKey === `svj`;
             e.boostActive && !i ? (n = 1, r = 1.05 + Math.random() * .45) : e.exhaustFlame > 0 ? (n = Math.min(1, e.exhaustFlame / .18), r = .9 + Math.random() * .7) : !e.gas && e.player.speed > 120 && e.phase === `playing` && (this.popT -= t, this.popT <= 0 && (this.popT = .08 + Math.random() * .35, Math.random() < .45 && (n = .55, r = .3 + Math.random() * .3))), i && (r *= .6), this.flameAmt = n > this.flameAmt ? n : this.flameAmt * Math.exp(-14 * t), this.flameLen = r > 0 ? r : this.flameLen * Math.exp(-8 * t);
-            let a = this.flameAmt > .02;
+            // Shown for the first frames so the flame shader compiles while the track
+            // loads, not as a hitch the first time the exhaust fires.
+            this.flameWarm = (this.flameWarm ?? 0) + 1;
+            let a = this.flameAmt > .02 || this.flameWarm < 4;
             for (let e of this.flames) {
                 if (e.group.visible = a, !a) continue;
                 let t = .75 + Math.random() * .5,
