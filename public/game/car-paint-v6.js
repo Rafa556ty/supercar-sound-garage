@@ -1,0 +1,34 @@
+import{F as e,I as t,On as n,P as r,gt as i,kn as a,Hn as TL}from"./index-v6.js";var o=/$^/,s={revuelto:{body:/2024Paint_Material$/,seats:/^ORANGE_INT$/,rims:/Wheel1A_3D_3DWheel1B_Material$/,calipers:/CalliperA_Zone_Material$/},chiron:{body:/^ChironMI_1245063001_014$|^ChironMI_Cabin1$/,seats:/^ChironMI_Cabin_Leather_A1$|^ChironMI_Cabin_Suede_A1$/,rims:/^ChironMI_Rim1$/,calipers:/^Chironcaliper_B$/},"mustang-rtr":{body:/2019Paint_Material1$/,seats:/^int_Color_1$/,rims:/Wheel1A_3D_3DWheel4A_Material1$/,calipers:/CallipersCalliperGloss/},m2:{body:/PaintTNR_Material_008$/,seats:/InteriorA_Material1$/,rims:/^RIM_Col$/,calipers:/CallipersCalliperGloss/},"huracan-evo":{body:/PaintTNR_Material1$/,seats:/InteriorA_Material1$|^Interior_C1$/,rims:/TNR_Rim127A/,calipers:/CallipersCalliperGloss/},tourbillon:{body:/2026Paint_Material1$/,seats:/2026InteriorColourZoneA/,rims:/3DWheel1A_Material1$/,calipers:/CalliperA_Zone/},"utopia-roadster":{body:/2024Paint_Material1$/,seats:/InteriorColourZoneA/,rims:/3DWheel2A_Material1$/,calipers:/CalliperA_Zone|^utopiared_galiper$/},huayra:{body:/^PAG_HUAYRA_PAINT/,seats:/^PAG_HUAYRA_LEATHER$/,rims:/^pag_wheels_b$/,calipers:/^amdb11_caliper/},demon:{body:/^CARS$|^carpaint_second$/,seats:/^interior$/,rims:/^rim_second$/,calipers:o},"chiron-ss300":{body:/^CSR2_Carbon1$|^CSR2_Coloured$/,seats:/^CSR2_CarPaint$|^CSR2_InteriorZone2A?$/,rims:/^CSR2_Wheel1A_Rim$/,calipers:/^CSR2_Calliper_Color$/},svj:{body:/^svj_paint$/,seats:o,rims:o,calipers:o},"m8-competition":{body:/^m8f92_CarPaint$|^m8f92_CarPaint2$/,seats:o,rims:/^m8_wheel_m8f92_Coloured$/,calipers:/^m8f92_Calliper_Color$/},"m4-competition":{body:/^m4car_body1$|^m4car_hood1$|^m4car_bodykit1$/,seats:o,rims:/^rimRim_072_Garage1$/,calipers:/^red_caliper$/},jesko:{body:/^body1$/,seats:o,rims:/^rim_chrome$/,calipers:/^paint1Mtlgreen$/},"voiture-noire":{body:/2019Paint_Material$/,seats:o,rims:/3DWheel1A_Material$/,calipers:/CalliperGloss_Material$/},urus:{body:/2024Paint_Material1$/,seats:/2024InteriorTillingC_/,rims:/Wheel1A_3D_3DWh_/,calipers:/CallipersCallip_0fc65a1$/},veneno:{body:/2013Paint_Material1$|^phong1$/,seats:/2013Coloured_Material1$/,rims:/3DWheel1C_Material1$/,calipers:/CalliperGloss_Material1?$/},valhalla:{body:/^AMAT_Car_Paint3$|^AMAT_Aston_Martin_Valhalla_032$/,seats:/^AMAT_Details_INT1$/,rims:/^AMAT_Hub1$/,calipers:/^AMAT_Tire_Brake1$/},valkyrie:{body:/Ethanol_Silver$/,seats:/2020InteriorTillingA_Material$/,rims:/3DWheel2A_Material\d*$/,calipers:/CalliperGloss_Material$/},laferrari:{body:/Carpaint_Red1$/,seats:/^uv1Details_INT1$/,rims:/Wheel1A_Material1$/,calipers:/^Color_Caliper$/}};function c(e,n){for(let r of t)if(s[e][r].test(n))return r;return null}// Materials whose texture also covers parts that keep their look (tyre, disc):
+// a chosen colour tints the texture instead of replacing it.
+var TINT={veneno:/3DWheel1C_Material1$|CalliperGloss/,urus:/3DWh_|CallipersCallip/,valkyrie:/3DWheel2A_Material\d*$/,valhalla:/^AMAT_Hub1$|^AMAT_Tire_Brake1$|^AMAT_Details_INT1$/,"chiron-ss300":/^CSR2_InteriorZone2A$/};
+var l=null;var CARBON={map:`/__l5e/assets-v1/ddf2dfaa-2870-4d81-bba6-3db6afb2b394/carbon-fiber-basecolor.jpg`,normalMap:`/__l5e/assets-v1/b223ac0f-6763-4109-9ce3-f50c0f1765a5/carbon-fiber-normal.jpg`};function u(){if(l)return l;let e=new TL,t={};for(let r in CARBON){let i=e.load(CARBON[r]);i.wrapS=i.wrapT=n,i.anisotropy=16,r===`map`&&(i.colorSpace=a),t[r]=i}return l=t}
+// Carbon weave projected from the car's own shape (triplanar), so it shows on
+// every panel even when the model has no usable UVs for its paint.
+// The fragment shader declares no built-in uniform of its own: phones that run
+// fragment shaders at medium precision refuse a program whose vertex and
+// fragment stages declare the same uniform at different precisions, and the
+// whole paint then fails to draw. The normal matrix travels as a varying.
+var CARBON_TILES_PER_METRE=.9;
+function carbonize(f,w){f.map=null;f.normalMap=null;f.roughnessMap=null;f.metalnessMap=null;f.userData.carbonTri=!0;
+f.onBeforeCompile=sh=>{sh.uniforms.uCarbonMap={value:w.map};sh.uniforms.uCarbonNormal={value:w.normalMap};sh.uniforms.uCarbonScale={value:CARBON_TILES_PER_METRE};
+sh.vertexShader=`varying vec3 vCbP;\nvarying vec3 vCbN;\nvarying mat3 vCbM;\n`+sh.vertexShader.replace(`#include <begin_vertex>`,`#include <begin_vertex>\n  vCbP = position * length(modelMatrix[0].xyz);\n  vCbN = normal;\n  vCbM = normalMatrix;`);
+sh.fragmentShader=`varying vec3 vCbP;\nvarying vec3 vCbN;\nvarying mat3 vCbM;\nuniform sampler2D uCarbonMap;\nuniform sampler2D uCarbonNormal;\nuniform float uCarbonScale;\n`+sh.fragmentShader
+.replace(`#include <map_fragment>`,`#include <map_fragment>
+  vec3 cbN = length(vCbN) > 0.01 ? normalize(vCbN) : vec3(0.0, 1.0, 0.0);
+  vec3 cbB = pow(abs(cbN), vec3(4.0)); cbB /= (cbB.x + cbB.y + cbB.z);
+  vec2 cbUx = vCbP.zy * uCarbonScale, cbUy = vCbP.xz * uCarbonScale, cbUz = vCbP.xy * uCarbonScale;
+  vec3 cbCol = texture2D(uCarbonMap, cbUx).rgb * cbB.x + texture2D(uCarbonMap, cbUy).rgb * cbB.y + texture2D(uCarbonMap, cbUz).rgb * cbB.z;
+  diffuseColor.rgb *= cbCol + 0.008;`)
+.replace(`#include <roughnessmap_fragment>`,`#include <roughnessmap_fragment>
+  roughnessFactor = clamp(roughnessFactor + (0.05 - dot(cbCol, vec3(0.3333))) * 1.6, 0.14, 1.0);`)
+.replace(`#include <normal_fragment_maps>`,`#include <normal_fragment_maps>
+  vec3 cbTx = texture2D(uCarbonNormal, cbUx).xyz * 2.0 - 1.0;
+  vec3 cbTy = texture2D(uCarbonNormal, cbUy).xyz * 2.0 - 1.0;
+  vec3 cbTz = texture2D(uCarbonNormal, cbUz).xyz * 2.0 - 1.0;
+  cbTx = vec3(cbTx.xy + cbN.zy, abs(cbTx.z) * cbN.x);
+  cbTy = vec3(cbTy.xy + cbN.xz, abs(cbTy.z) * cbN.y);
+  cbTz = vec3(cbTz.xy + cbN.xy, abs(cbTz.z) * cbN.z);
+  vec3 cbVn = normalize(vCbM * normalize(cbTx.zyx * cbB.x + cbTy.xzy * cbB.y + cbTz.xyz * cbB.z));
+  normal = dot(cbVn, normal) < 0.0 ? -cbVn : cbVn;`)};
+f.customProgramCacheKey=()=>`carbon-tri-2`}
+function d(t,n,i){let a=new Map,n0=n;t.traverse(t=>{let o=t;if(!o.isMesh||Array.isArray(o.material))return;let s=o.userData.paintSource??o.material;if(!s?.isMeshStandardMaterial)return;let l=c(n,s.name);if(!l)return;let d=i[l];if(!d.color&&!d.finish){o.userData.paintSource&&(o.material=s);return}o.userData.paintSource=s;let f=a.get(s);if(!f){f=s.clone();let t={color:s.color.clone(),map:s.map,metalness:s.metalness,roughness:s.roughness,clearcoat:s.clearcoat??0},n=e(d);let tint=TINT[n0]?.test(s.name);if(n?(f.color.set(n),tint?f.color.multiplyScalar(1.6):f.map=null):f.color.copy(t.color),d.finish){let e=r(d.finish);f.metalness=e.metalness,f.roughness=e.roughness,f.isMeshPhysicalMaterial&&(f.clearcoat=e.clearcoat);if(e.weave&&!tint){carbonize(f,u()),f.metalness=.55,f.roughness=.34,d.color?f.color.set(d.color).multiplyScalar(1.7):f.color.setScalar(1.25)}}l===`body`&&n&&!d.finish&&s.map&&s.roughness>.6&&(f.roughness=.25,f.metalness=.3);f.needsUpdate=!0,a.set(s,f)}o.material=f})}export{d as applyCarCustom};

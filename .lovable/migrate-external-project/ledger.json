@@ -1,0 +1,30 @@
+[
+ {
+  "capability": "code",
+  "source": "github:Rafa556ty/snowdrift-carbon-chase",
+  "outcome": "migrate",
+  "status": "migrated",
+  "next_action": "verify in browser"
+ },
+ {
+  "capability": "media assets (113 models, sounds, images)",
+  "source": "published site CDN",
+  "outcome": "re-upload to this project",
+  "status": "migrated",
+  "next_action": ""
+ },
+ {
+  "capability": "schema, records, auth",
+  "source": "none (progress kept in browser storage)",
+  "outcome": "none",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "phone app (expo web view of the published game)",
+  "source": "github expo/",
+  "outcome": "not migrated",
+  "status": "pending",
+  "next_action": "user decides whether to bring it"
+ }
+]
