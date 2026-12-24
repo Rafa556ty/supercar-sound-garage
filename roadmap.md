@@ -5,5 +5,5 @@
 - [x] Garagem: personalização funcionando no Valkyrie, Valhalla, Veneno, Chiron Super Sport e Urus
 - [ ] Volante girando no Veneno, Urus, Valkyrie, Valhalla e Mustang
 - [ ] Sons próprios para Valkyrie, Valhalla, Veneno e Urus
-- [ ] Câmera em primeira pessoa do Valkyrie no lugar certo
+- [x] Câmera em primeira pessoa do Valkyrie no lugar certo
 - [ ] Aplicativo de celular (ficou no projeto antigo; não foi trazido)
